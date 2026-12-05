@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Cueva de la Reina</title>
+<meta name="description" content="Explora La Cueva de la Reina, un juego de aventura lleno de desafíos y criaturas misteriosas. Salta, lucha y descubre los secretos de la cueva en una emocionante misión. ¡Juega gratis!">
+<link rel="icon" type="image/jpeg" href="../favicon.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Chakra+Petch:wght@400;600;700&display=swap">
@@ -52,5 +54,11 @@
   </div>
 </div>
 <script src="../javascript/juego.js"></script>
+<script>
+const originalTitle = document.title;
+document.addEventListener('visibilitychange', () => {
+  document.title = document.hidden ? 'Porfavor no te vayas!!!! 😢' : originalTitle;
+});
+</script>
 </body>
 </html>
