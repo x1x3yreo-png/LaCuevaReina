@@ -1532,6 +1532,8 @@ function cNewPlayer(id) {
     else if (sel === 'iron' && !(g.iron > 0) && g.ironOwn) g.iron = 100;
     else if (sel === 'royal' && g.royal && g.royalShield !== undefined && !(g.royalShield > 0)) g.royalShield = 300;
   }
+  if (!(g.stone > 0) && g.stoneOwn > 0 && g.stoneSh === undefined) { g.stone = g.stoneOwn; g.stoneSh = 25 * g.stoneOwn; }
+  if (!(g.icePc > 0) && g.iceOwn > 0 && g.iceSh === undefined) { g.icePc = g.iceOwn; g.iceSh = Math.min(100, 34 * g.iceOwn); }
   const opts = { royal: !!g.royal && (g.royalShield === undefined || g.royalShield > 0), ice: g.icePc > 0 && (g.iceSh === undefined || g.iceSh > 0), stone: g.stone > 0 && (g.stoneSh === undefined || g.stoneSh > 0), iron: g.iron > 0 }, order = (LVL[id].theme === 'ice' || LVL[id].theme === 'tundra') ? ['royal', 'ice', 'stone', 'iron'] : ['royal', 'stone', 'iron', 'ice'];
   const k = CAMP.armorSel && opts[CAMP.armorSel] ? CAMP.armorSel : g.activeArmor && opts[g.activeArmor] ? g.activeArmor : order.find(x => opts[x]);
   if (k === 'royal') { p.aKind = 'royal'; p.armorOn = true; p.shield = Math.min(300, d(g.royalShield, 300)); }
@@ -2090,7 +2092,7 @@ function cUpdItems(dt) {
         case 'hp': P.hp = Math.min(P.maxhp, P.hp + v); break; case 'ammo': P.ammo += v; break; case 'torch': P.torch = Math.min(6, P.torch + v); break;
         case 'coin': P.coins += v; SFX.coin(); break; case 'shield': if (P.armorOn) P.shield = Math.min(armMax(), P.shield + v); break;
         case 'milk': P.milk = Math.min(3, P.milk + 1); break; case 'batt': P.batt = Math.min(100, P.batt + v); break;
-        case 'piece': if (CAMP.armorSel && CAMP.armorSel !== 'ice') { showMsg('Llevas otra armadura equipada', 2); break; } if (P.aKind !== 'ice') { P.aKind = 'ice'; P.icePc = 0; P.shield = 0; } if (P.icePc < 3) { P.icePc++; CAMP.gear.iceOwn = Math.max(CAMP.gear.iceOwn || 0, P.icePc); P.shield = Math.min(100, P.shield + 34); P.armorOn = true; showMsg(['Casco', 'Torso', 'Extremidades'][P.icePc - 1] + ' de hielo ' + P.icePc + '/3' + (P.icePc === 3 ? ': ¡armadura completa, ya no resbalas!' : ''), 3); G.fx.push({ k: 'armorfx', t: .9, col: '160,225,255' }); G.shake = 4; } break;
+        case 'piece': if (CAMP.armorSel && CAMP.armorSel !== 'ice') { CAMP.gear.iceOwn = Math.min(3, (CAMP.gear.iceOwn || 0) + 1); campSave(); showMsg('Pieza de hielo guardada: equípala en Equipamiento', 2.5); break; } if (P.aKind !== 'ice') { P.aKind = 'ice'; P.icePc = 0; P.shield = 0; } if (P.icePc < 3) { P.icePc++; CAMP.gear.iceOwn = Math.max(CAMP.gear.iceOwn || 0, P.icePc); P.shield = Math.min(100, P.shield + 34); P.armorOn = true; showMsg(['Casco', 'Torso', 'Extremidades'][P.icePc - 1] + ' de hielo ' + P.icePc + '/3' + (P.icePc === 3 ? ': ¡armadura completa, ya no resbalas!' : ''), 3); G.fx.push({ k: 'armorfx', t: .9, col: '160,225,255' }); G.shake = 4; } break;
         case 'gem': if (!P.capeOwn) { it.life = 1e9; it.on = false; it.vy = 0; continue; } P.cape = Math.min(100, P.cape + v); break;
         case 'dia': P.coins += 1000; G.diamonds++; SFX.coin(); break;
         case 'weapon': if (cReplayOwn(it.w)) break; if (!P.weapons.includes(it.w)) { P.weapons.push(it.w); if (!CAMP.gear.weapons.includes(it.w)) CAMP.gear.weapons.push(it.w); P.wi = P.weapons.length - 1; P.ammo = Math.max(P.ammo, 15); showMsg('¡Obtienes: ' + WEAP[it.w].n + '! (con 15 balas)', 3.5); SFX.buy(); } break;
@@ -2317,7 +2319,7 @@ function cReward(b) {
   cDrop('hp', { x: bx, y: GY - 60, w: 0 }, 40); cDrop('ammo', { x: bx, y: GY - 60, w: 0 }, 12);
   const rep = !!(CAMP.on && CAMP.done[CAMP.lvl] && !P.stripped);
   if (rep && (k.startsWith('sand') || k === 'stonesp')) { /* nivel ya superado: no se vuelve a dar ni a cambiar el equipo */ }
-  else if (k.startsWith('sand')) { /* la pieza va al equipamiento; matar al jefe NUNCA sube ni recarga la barra de armadura */ const n = Math.min(4, Math.max(CAMP.gear.stoneOwn || 0, P.aKind === 'stone' ? P.stoneN : 0) + 1); CAMP.gear.stoneOwn = n; const eq = P.aKind === 'stone' && P.armorOn; if (eq) { P.stoneN = n; CAMP.gear.stone = Math.max(CAMP.gear.stone || 0, n); P.shield = Math.min(P.shield, armMax()); } campSave(); showMsg((STONE_PIECES[n - 1]) + ' de piedra obtenido (' + n + '/4)' + (eq ? '' : ': equípala en Equipamiento'), 3.5); SFX.buy(); }
+  else if (k.startsWith('sand')) { /* la pieza va al equipamiento; matar al jefe NUNCA sube ni recarga la barra de armadura */ const n = Math.min(4, Math.max(CAMP.gear.stoneOwn || 0, P.aKind === 'stone' ? P.stoneN : 0) + 1); CAMP.gear.stoneOwn = n; let eq = P.aKind === 'stone' && P.armorOn; if (eq) { P.stoneN = n; CAMP.gear.stone = Math.max(CAMP.gear.stone || 0, n); P.shield = Math.min(P.shield, armMax()); } else if ((!CAMP.armorSel || CAMP.armorSel === 'stone') && P.aKind !== 'royal') { P.aKind = 'stone'; P.stoneN = n; P.armorOn = true; P.shield = 25 * n; CAMP.gear.stone = n; CAMP.gear.stoneSh = P.shield; eq = true; } campSave(); showMsg((STONE_PIECES[n - 1]) + ' de piedra obtenido (' + n + '/4)' + (eq ? '' : ': equípala en Equipamiento'), 3.5); SFX.buy(); }
   else if (k === 'celeste') { cGrant('dia'); }
   else if (k === 'stonesp') { P.sword = 'fire'; CAMP.gear.sword = 'fire'; CAMP.gear.unbreak = true; showMsg('Espada de Fuego y Piedra inquebrantable: tu armadura de piedra ya no se rompe', 5); SFX.buy(); }
   else if (k === 'cryo') { cGrant('lava'); }
@@ -3666,7 +3668,7 @@ function eqPortrait(cv, gun, sw, ar) {
   c.restore();
 }
 function openLoadout(next, back) {
-  G.mode = 'title'; const menuMode = next === back; const g = CAMP.gear; let gun = cLoadW(g)[0], sw = cSwordSel(g), ar = CAMP.armorSel && ARMS.find(a => a.id === CAMP.armorSel && a.own(g)) ? CAMP.armorSel : ((ARMS.find(a => a.own(g)) || {}).id || null);
+  G.mode = 'title'; const menuMode = next === back; const g = CAMP.gear; let arPicked = !!CAMP.armorSel, gun = cLoadW(g)[0], sw = cSwordSel(g), ar = CAMP.armorSel && ARMS.find(a => a.id === CAMP.armorSel && a.own(g)) ? CAMP.armorSel : ((ARMS.find(a => a.own(g)) || {}).id || null);
   const guns = WINFO.filter(w => !w.melee && wOwned(w)), melee = WINFO.filter(w => w.melee && wOwned(w));
   const draw = () => {
     const sup = [['Balas', g.ammo === undefined ? 50 : g.ammo], ['Rocas', g.rocks === undefined ? 20 : g.rocks], ['Antorchas', g.torch === undefined ? 3 : g.torch], ['Leche', g.milk || 0], ['Escudos', g.shieldItems || 0]];
@@ -3685,9 +3687,9 @@ function openLoadout(next, back) {
     document.querySelectorAll('.chc[data-who]').forEach(b => b.onclick = () => { if (b.dataset.who === CAMP.char) return; CAMP.loadout = [gun]; CAMP.swordSel = sw; CAMP.armorSel = ar; CAMP.char = b.dataset.who; campSave(); openLoadout(next, back); });
     document.querySelectorAll('.albc[data-g]').forEach(b => { const w = WINFO.find(x => x.id === b.dataset.g); wDraw(b.querySelector('canvas'), w, false); b.onclick = () => { gun = w.id; draw(); }; });
     document.querySelectorAll('.albc[data-m]').forEach(b => { const w = WINFO.find(x => x.id === b.dataset.m); wDraw(b.querySelector('canvas'), w, false); b.onclick = () => { sw = w.id; draw(); }; });
-    document.querySelectorAll('.albc[data-a]').forEach(b => { const id = b.dataset.a, a = id === 'auto' ? { id: 'auto' } : ARMS.find(x => x.id === id); armDraw(b.querySelector('canvas'), a, false); b.onclick = () => { ar = id === 'auto' ? null : id; draw(); }; });
+    document.querySelectorAll('.albc[data-a]').forEach(b => { const id = b.dataset.a, a = id === 'auto' ? { id: 'auto' } : ARMS.find(x => x.id === id); armDraw(b.querySelector('canvas'), a, false); b.onclick = () => { ar = id === 'auto' ? null : id; arPicked = true; draw(); }; });
     const cp = document.querySelector('.albc[data-cape]'); if (cp) armDraw(cp.querySelector('canvas'), { id: 'cape' }, false);
-    if (menuMode) { CAMP.loadout = [gun]; CAMP.swordSel = sw; CAMP.armorSel = ar; campSave(); } else $('eqgo').onclick = () => { CAMP.loadout = [gun]; CAMP.swordSel = sw; CAMP.armorSel = ar; campSave(); closePanel(); next(); };
+    if (menuMode) { CAMP.loadout = [gun]; CAMP.swordSel = sw; CAMP.armorSel = arPicked ? ar : CAMP.armorSel; campSave(); } else $('eqgo').onclick = () => { CAMP.loadout = [gun]; CAMP.swordSel = sw; CAMP.armorSel = arPicked ? ar : CAMP.armorSel; campSave(); closePanel(); next(); };
     $('eqb').onclick = () => { closePanel(); back(); };
   };
   draw();
@@ -7389,8 +7391,8 @@ const IT = {}; ITEMS.forEach(i => IT[i.id] = i); const PT = {}; PETS.forEach(p =
 /* Dos habitaciones: la del Guerrero y la del Explorador. HM guarda la habitación activa; la otra espera en HM.stash */
 const CURT_COLS = [['#7a2d4a', 'Vino'], ['#2d5a8a', 'Azul'], ['#2f7a4a', 'Verde'], ['#c9962e', 'Mostaza'], ['#6a3a9a', 'Morado'], ['#e8e0d0', 'Crema'], ['#2a2530', 'Negro'], ['#d86a9a', 'Rosa']], CURT_STY = [['liso', 'Liso', '▭'], ['rayas', 'Rayas', '▥'], ['lunares', 'Lunares', '⚪'], ['tela', 'Telaraña', '🕸️'], ['estrellas', 'Estrellas', '⭐'], ['volados', 'Volados', '🎀']];
 const curtOK = o => ({ col: o && CURT_COLS.some(q => q[0] === o.col) ? o.col : '#7a2d4a', st: o && CURT_STY.some(q => q[0] === o.st) ? o.st : 'liso' });
-const RF = ['own', 'placed', 'walls', 'wall', 'pets', 'names', 'food', 'feed', 'sel', 'curt', 'hats', 'hatN', 'decorRewards'], HAT_PRICE = 180, ROOM_WALL = { p1: '#3a2a4d', p2: '#2d3e4f' }, ROOM_N = { p1: 'Guerrero', p2: 'Explorador' };
-let HM = { hats: {}, hatN: 0, curt: { col: '#7a2d4a', st: 'liso' }, decorRewards: {}, room: null, stash: {}, unl: false, own: {}, placed: [], walls: { '#3a2a4d': 1 }, wall: '#3a2a4d', pets: {}, food: 0, feed: {}, sel: null, uid: 1 };
+const RF = ['own', 'placed', 'walls', 'wall', 'pets', 'names', 'food', 'feed', 'sel', 'curt', 'hats', 'hatN'], HAT_PRICE = 180, ROOM_WALL = { p1: '#3a2a4d', p2: '#2d3e4f' }, ROOM_N = { p1: 'Guerrero', p2: 'Explorador' };
+let HM = { hats: {}, hatN: 0, curt: { col: '#7a2d4a', st: 'liso' }, room: null, stash: {}, unl: false, own: {}, placed: [], walls: { '#3a2a4d': 1 }, wall: '#3a2a4d', pets: {}, food: 0, feed: {}, sel: null, uid: 1 };
 (function homeLoad() {
   try {
     const s = JSON.parse(Store.get(HK) || 'null'); if (!s) return;
@@ -7399,7 +7401,7 @@ let HM = { hats: {}, hatN: 0, curt: { col: '#7a2d4a', st: 'liso' }, decorRewards
     HM.food = s.food | 0; HM.feed = {}; for (const k in (s.feed || {})) if (FD[k]) HM.feed[k] = Math.max(0, +s.feed[k] | 0);
     HM.names = {}; for (const k in (s.names || {})) if (PT[k] && typeof s.names[k] === 'string') HM.names[k] = s.names[k].replace(/[<>]/g, '').trim().slice(0, 14);
     HM.sel = PT[s.sel] && HM.pets[s.sel] ? s.sel : null; HM.uid = Math.max(1, s.uid | 0, ...HM.placed.map(p => p.uid | 0)) + 1;
-    HM.curt = curtOK(s.curt); HM.hats = {}; for (const k in (s.hats || {})) if (PT[k] && s.hats[k]) HM.hats[k] = 1; HM.hatN = Math.max(Object.keys(HM.hats).length, s.hatN | 0); HM.decorRewards = s.decorRewards && typeof s.decorRewards === 'object' ? s.decorRewards : {};
+    HM.curt = curtOK(s.curt); HM.hats = {}; for (const k in (s.hats || {})) if (PT[k] && s.hats[k]) HM.hats[k] = 1; HM.hatN = Math.max(Object.keys(HM.hats).length, s.hatN | 0);
     HM.room = s.room === 'p1' || s.room === 'p2' ? s.room : null; /* null = casa de antes: la adopta quien la abra primero */
     HM.stash = s.stash && typeof s.stash === 'object' ? s.stash : {}; for (const k in HM.stash) for (const q of (HM.stash[k].placed || [])) HM.uid = Math.max(HM.uid, (q.uid | 0) + 1);
   } catch (e) { }
@@ -7430,7 +7432,7 @@ function hSwapRoom(k) {
   HM.own = o.own || {}; HM.placed = Array.isArray(o.placed) ? o.placed.filter(p => IT[p.id]) : []; HM.walls = Object.assign({ [w0]: 1 }, o.walls || {}); HM.wall = HM.walls[o.wall] ? o.wall : w0;
   HM.pets = {}; for (const q in (o.pets || {})) if (PT[q]) HM.pets[q] = { s: +o.pets[q].s || 0, t: +o.pets[q].t || Date.now() };
   HM.names = o.names || {}; HM.food = o.food | 0; HM.feed = {}; for (const q in (o.feed || {})) if (FD[q]) HM.feed[q] = Math.max(0, +o.feed[q] | 0);
-  HM.sel = PT[o.sel] && HM.pets[o.sel] ? o.sel : null; HM.curt = curtOK(o.curt); HM.hats = {}; for (const k in (o.hats || {})) if (PT[k] && o.hats[k]) HM.hats[k] = 1; HM.hatN = Math.max(Object.keys(HM.hats).length, o.hatN | 0); HM.decorRewards = o.decorRewards && typeof o.decorRewards === 'object' ? o.decorRewards : {}; hSave();
+  HM.sel = PT[o.sel] && HM.pets[o.sel] ? o.sel : null; HM.curt = curtOK(o.curt); HM.hats = {}; for (const k in (o.hats || {})) if (PT[k] && o.hats[k]) HM.hats[k] = 1; HM.hatN = Math.max(Object.keys(HM.hats).length, o.hatN | 0); hSave();
 }
 function hSave() { try { Store.set(HK, JSON.stringify(HM)); } catch (e) { } }
 addEventListener('pagehide', () => hSave()); document.addEventListener('visibilitychange', () => { if (document.hidden) hSave(); });
@@ -7881,8 +7883,6 @@ function drawItem(c, id, x, y, o) {
 #casa .tg-h{background:#1f5a2a;color:#9be59f}#casa .tg-s{background:#5a4a1a;color:#ffd77a}#casa .tg-a{background:#5a1f1f;color:#ff9a9a}
 #casa button:focus-visible,#casa canvas:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px;box-shadow:0 0 0 5px rgba(255,176,96,.3)}
 #casa .hint{background:#241a34;border:1px solid #54406e;border-left:3px solid #ffb060;border-radius:10px;padding:8px 10px;margin:6px 0 10px;color:#e0d6ee;font-size:12px}
-#casa .guide{background:linear-gradient(135deg,#38234d,#211832);border:1px solid #b979e8;border-radius:12px;padding:10px;margin:0 0 10px;box-shadow:0 5px 18px #0005}#casa .guide b{display:block;color:#ffe0b0;font-size:14px;margin-bottom:5px}#casa .guide ol{padding-left:20px;margin:5px 0 9px;color:#e7dff3}#casa .guide li{margin:3px 0}#casa .guide .cb{width:100%;min-height:40px;font-size:12px}
-#casa .homeprog{background:#192b31;border:1px solid #37707b;border-radius:10px;padding:8px 10px;margin:0 0 10px;color:#d7f4f2;font-size:12px}#casa .homeprog b{color:#80f0df}.homeprog .pbar{height:6px;background:#071417;border-radius:5px;overflow:hidden;margin-top:6px}.homeprog .pbar i{display:block;height:100%;background:linear-gradient(90deg,#43bfb5,#ffcf66);border-radius:5px}
 #casa .kbd{display:inline-block;min-width:20px;text-align:center;background:#120c1a;border:1px solid #6a5388;border-bottom-width:2px;border-radius:5px;padding:0 5px;color:#ffd9a8;font:700 11px 'Chakra Petch',sans-serif}
 #casa .acc{margin:0 0 8px;border:1px solid #54406e;border-radius:12px;background:#221832;overflow:hidden;box-shadow:0 2px 0 #120c1a}
 #casa .ah{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;font:inherit;font-weight:700;font-size:13.5px;color:#ffe2b8;background:linear-gradient(#32244a,#271b3b);border:0;padding:9px 12px;min-height:44px;cursor:pointer;text-align:left;touch-action:manipulation}
@@ -8017,7 +8017,7 @@ function openHome(back, dirIn) {
   <div class="cside"><button class="chandle" id="cmin" aria-expanded="true" aria-label="Ocultar el menú" title="Ocultar el menú"><span class="arw" aria-hidden="true">›</span></button><div class="ctit">Mi Casa</div><div class="rooms" role="group" aria-label="Habitaciones"><button class="cb rm" data-room="p1"></button><button class="cb rm" data-room="p2"></button></div><div class="ctabs" role="group" aria-label="Herramientas de Mi Casa"><div class="tsec cur" data-s="place"><button class="cb th on" data-m="place" aria-expanded="true"><span>🪑 Decorar</span><span class="chev" aria-hidden="true">▾</span></button><div class="tbody"><div class="cp" id="cpn" role="region" aria-label="Opciones de Mi Casa"></div></div></div><div class="tsec" data-s="paint"><button class="cb th" data-m="paint" aria-expanded="false"><span>🎨 Paredes</span><span class="chev" aria-hidden="true">▾</span></button><div class="tbody"></div></div><div class="tsec" data-s="curt"><button class="cb th" data-m="curt" aria-expanded="false"><span>🪟 Cortinas</span><span class="chev" aria-hidden="true">▾</span></button><div class="tbody"></div></div><div class="tsec" data-s="pets"><button class="cb th" data-m="pets" aria-expanded="false"><span>🕷️ Mascotas</span><span class="chev" aria-hidden="true">▾</span></button><div class="tbody"></div></div><div class="tsec" data-s="shop"><button class="cb th" data-m="shop" aria-expanded="false"><span>🛒 Tienda</span><span class="chev" aria-hidden="true">▾</span></button><div class="tbody"></div></div></div><div class="cfoot"><button class="cb back" data-m="back">← Volver al inicio</button></div><span class="sr" id="calive" role="status" aria-live="polite"></span></div>`;
   document.body.appendChild(el);
   const cv = el.querySelector('#ccv'), c = cv.getContext('2d'), panel = el.querySelector('#cpn');
-  const S = CASA = { el, cv, c, back, mode: 'pets', selItem: null, selPet: null, drag: null, t: 0, raf: 0, last: performance.now(), pets: [], balls: {}, fx: [], off: 0, closing: false, foodSel: 'croquetas', open: {}, edit: false, guideOpen: Store.get(HK + ':guide-v1') !== '1' };
+  const S = CASA = { el, cv, c, back, mode: 'pets', selItem: null, selPet: null, drag: null, t: 0, raf: 0, last: performance.now(), pets: [], balls: {}, fx: [], off: 0, closing: false, foodSel: 'croquetas', open: {}, edit: false };
   const announce = t => { const a = el.querySelector('#calive'); if (a) a.textContent = t; };
   const sc = el.querySelector('.ctabs');
   const markDrag = txt => { const v = el.querySelector('.cv'); v.classList.add('dragging'); v.setAttribute('data-drop', txt); };
@@ -8027,16 +8027,6 @@ function openHome(back, dirIn) {
   const placedOf = id => HM.placed.filter(p => p.id === id).length, stock = id => (HM.own[id] || 0) - placedOf(id);
   function ballRT(it) { let b = S.balls[it.uid]; if (!b) b = S.balls[it.uid] = { x: it.x, y: it.y, vx: 0, vy: 0, z: 0, vz: 0 }; return b; }
   function bump(txt) { S.fx.push({ x: 480, y: 80, t: 1.6, T: 1.6, txt, c: '#ffe9c8', vy: -10 }); }
-  const DECOR_REWARDS = [[3, 75], [8, 200], [15, 450]];
-  const nextDecorReward = () => DECOR_REWARDS.find(([need]) => !(HM.decorRewards && HM.decorRewards[need]));
-  function rewardDecoration() {
-    const count = HM.placed.length; HM.decorRewards = HM.decorRewards || {};
-    for (const [need, coins] of DECOR_REWARDS) {
-      if (count < need || HM.decorRewards[need]) continue;
-      HM.decorRewards[need] = 1; CAMP.gear.coins = (CAMP.gear.coins || 0) + coins; campSave(); hSave();
-      bump('✨ Hogar acogedor +' + coins + ' 🪙'); casaToast('✨ ¡Decoraste tu hogar! +' + coins + ' 🪙'); SFX.coin && SFX.coin();
-    }
-  }
   /* Decorar = modo edición (como en Club Penguin): solo ahí se colocan y mueven objetos; fuera de ahí la casa queda fija */
   /* minimizar / maximizar el menú para contemplar la casa */
   function setHide(h) {
@@ -8069,9 +8059,6 @@ function openHome(back, dirIn) {
     const goShop = (cat, txt) => `<div class="pb"><button class="cb go" data-goshop="${cat}">🛒 ${txt}</button></div>`;
     if (m === 'place') {
       const sel = S.selItem && HM.placed.find(p => p.uid === S.selItem), av = ITEMS.filter(i => stock(i.id) > 0);
-      const next = nextDecorReward(), count = HM.placed.length;
-      if (S.guideOpen) h += `<div class="guide"><b>👋 Bienvenido a Mi Casa</b><ol><li>Abre <b>🛒 Tienda</b> y compra objetos.</li><li>En <b>🪑 Decorar</b>, arrástralos a la habitación.</li><li>Toca una mascota para cuidarla o ponerle un gorro.</li></ol><button class="cb go" data-guide-close="1">¡Entendido!</button></div>`;
-      h += `<div class="homeprog"><b>✨ Hogar acogedor:</b> ${count} objeto${count === 1 ? '' : 's'} colocado${count === 1 ? '' : 's'}${next ? ` · próxima recompensa: ${next[0]} objetos (+${next[1]} 🪙)` : ' · ¡todas las recompensas conseguidas!'}<div class="pbar"><i style="width:${next ? Math.min(100, count / next[0] * 100) : 100}%"></i></div></div>`;
       if (sel) h += `<div class="selbox"><b>${IT[sel.id].n}</b><div class="pb"><button class="cb go" id="pf" aria-label="Girar el objeto: ahora está ${ROT_N[itRot(sel)]}">⟳ Girar · ${ROT_N[itRot(sel)]}</button></div><small>Arrástralo fuera de la casa para quitarlo</small></div>`;
       else h += `<div class="hint">${av.length ? '👆 Toca o arrastra un objeto a la habitación.' : ''}${HM.placed.length ? ' Para moverlo, arrástralo; para quitarlo, llévalo fuera de la casa.' : ''}</div>`;
       if (av.length) h += `<div class="cg">${av.map(i => `<button class="ci" data-add="${i.id}" aria-label="Colocar ${i.n}, ${stock(i.id)} sin colocar"><span class="cnt" aria-hidden="true">×${stock(i.id)}</span><canvas width="120" height="80" aria-hidden="true"></canvas><b>${i.n}</b></button>`).join('')}</div>`;
@@ -8111,7 +8098,6 @@ function openHome(back, dirIn) {
       }
     }
     panel.innerHTML = h; sc.scrollTop = keepY;
-    panel.querySelectorAll('[data-guide-close]').forEach(b => b.onclick = () => { S.guideOpen = false; Store.set(HK + ':guide-v1', '1'); renderPanel(); casaToast('Puedes abrir esta ayuda con el botón ?'); });
     panel.querySelectorAll('canvas[data-pv]').forEach(cc => { const x = cc.getContext('2d'); x.fillStyle = '#2a1d3a'; x.fillRect(0, 0, 128, 128); drawPet(x, cc.dataset.pv, 64, 112, 2.2, petMood(cc.dataset.pv), 1); });
     panel.querySelectorAll('canvas[data-bp]').forEach(cc => { const [k, id] = cc.dataset.bp.split(':'); try { itemPrev(cc, k, id); } catch (e) { } });
     const buyNow = (name, price, ok) => {
@@ -8162,7 +8148,7 @@ function openHome(back, dirIn) {
       const it = IT[id];
       if (stock(id) < 1 || HM.placed.length >= MAXPLACED) { casaToast('Ya hay demasiados objetos colocados'); return null; }
       const o = { uid: HM.uid++, id, x, y, f: 0 };
-      HM.placed.push(o); S.selItem = o.uid; hSave(); rewardDecoration(); return o;
+      HM.placed.push(o); S.selItem = o.uid; hSave(); return o;
     };
     // Arrastrar desde la lista hasta la habitación: el objeto sigue al puntero y se suelta donde quieras
     panel.querySelectorAll('[data-add]').forEach(b => {
@@ -8611,7 +8597,7 @@ function retryTopUp() { // todo lo básico al máximo: vida, energía, armadura 
   const _cs = campStart;
   campStart = function (id) {
     const retry = !!G.retryArmor;
-    if (!retry) CAMP.snap = { lvl: id, gear: gearClone(CAMP.gear) }; // foto del equipo al entrar al nivel
+    if (!retry) { const o = lvOwner(id); if (o && CAMP.char !== o) CAMP.char = o; CAMP.snap = { lvl: id, gear: gearClone(CAMP.gear) }; } // foto del equipo al entrar al nivel (ya con el personaje del nivel)
     _cs.apply(this, arguments);
     if (retry) retryTopUp();
   };
@@ -8619,6 +8605,28 @@ function retryTopUp() { // todo lo básico al máximo: vida, energía, armadura 
   cDie = function () {
     const k0 = C && C.k, dive = !!(C && C.s && C.s.dive); _cd.apply(this, arguments);
     if (G.lives <= 0 && CAMP.on && k0 !== 'arcade' && !dive && CAMP.snap && CAMP.snap.lvl === CAMP.lvl) { CAMP.gear = gearClone(CAMP.snap.gear); campSave(); } // sin vidas: se deshace lo guardado en el intento fallido
+  };
+})();
+/* ===== Aviso de habilidad al empezar los niveles de hielo y arena (una vez por personaje) ===== */
+(function skillTip() {
+  const IDS = { hielo0: 'p1', hielo: 'p1', desierto0: 'p2', desierto: 'p2' };
+  const TIP = {
+    p1: { ico: '💥', n: 'El Guerrero Ofensivo', t: 'Golpe fuerte', d: 'Pulsa <b>ATACAR dos veces seguidas</b> (J / Z): el Guerrero salta y se estrella contra el suelo con un golpe en área que daña y empuja a los enemigos cercanos.', x: 'No planea: cae rápido y pega fuerte.' },
+    p2: { ico: '☂️', n: 'El Explorador Ágil', t: 'Paraguas planeador', d: 'En el aire haz un <b>doble salto</b> y <b>mantén SALTAR</b> (W / Espacio): abres el paraguas, planeas con calma y bloqueas proyectiles ligeros que vengan de frente.', x: 'No tiene golpe fuerte: ataca con el golpe normal.' }
+  };
+  const _cs = campStart;
+  campStart = function (id) {
+    _cs.apply(this, arguments);
+    try {
+      const ch = IDS[id], go = $('go1'); if (!ch || !go || !CAMP.on) return;
+      const key = 'skill_' + ch; if (CAMP.seen && CAMP.seen[key]) return;
+      const orig = go.onclick, t = TIP[ch];
+      go.onclick = function () {
+        CAMP.seen = CAMP.seen || {}; CAMP.seen[key] = true; campSave();
+        openPanel(`<h2>${t.ico} ${t.t}</h2><p style="color:var(--fire);font-size:12px;letter-spacing:.1em;text-transform:uppercase">${t.n} · habilidad especial</p><p>${t.d}</p><p><small>${t.x}</small></p><div class="row"><button class="btn go" id="skok">¡Entendido!</button></div>`);
+        $('skok').onclick = () => { orig.call(go); };
+      };
+    } catch (e) { }
   };
 })();
 /* ===== Antesala de la Cueva: nivel previo al nivel 1 (sin jefes, recorrido continuo) ===== */
