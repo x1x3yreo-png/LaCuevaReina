@@ -3,7 +3,7 @@
 /* =====================================================================
    LA LLEGADA DEL AÑO VIEJO · módulo 3/6 · COMBATE
    - Solo el fuego daña de verdad (resto ×AV.cfg.fire.offMul, con aviso visual)
-   - Loadout de jefes: pistola de fuego forzada + munición de apoyo humano
+   - Loadout de jefes: pistola de fuego forzada + munición de apoyo humano (el arma cuerpo a cuerpo equipada se conserva)
    - Escudo del jefe «Deseos», regeneración «Promesas», vidas del Año Viejo
    - Látigo rompe-escudos (jefes y arañas con látigo), esquiva reactiva
    - Telegrafiado de ataques, formas visuales del Año Viejo
@@ -29,11 +29,11 @@ Object.assign(AV.combat, {
     if (broke) { showMsg('¡El látigo rompió tu escudo!', 2.4); floatText(P.x, P.y - 40, '¡Escudo roto!', '#ff8a5a'); }
     cBossHurtP(dmg, srcX); return true;
   },
-  /* loadout de jefes: pistola de fuego + apoyo humano */
+  /* loadout de jefes: pistola de fuego + apoyo humano; el arma cuerpo a cuerpo es la equipada */
   fireLoadout() {
     if (!P.weapons.includes('pistol')) P.weapons.unshift('pistol');
     P.wi = P.weapons.indexOf('pistol'); P.ammo = Math.max(P.ammo, 70); P.torch = Math.max(P.torch, 3);
-    if (CAMP.gear.sword === 'fire') P.sword = 'fire';
+    if (!(P.poss > 0) && typeof cSwordSel === 'function') P.sword = cSwordSel(CAMP.gear) || P.sword;
   },
   nextForm(b) {
     b.hp = b.max; AV.ent.setForm(b, b.form + 1); cEnd(b, 2.2, 2.2); b.exposed = 0; b.hideT = 0;
