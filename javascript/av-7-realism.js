@@ -1,4 +1,3 @@
-
 'use strict';
 /* =====================================================================
    LA LLEGADA DEL AÑO VIEJO · módulo 7/7 · REALISMO VISUAL
@@ -185,6 +184,74 @@ AV.gfx = AV.gfx || {};
       if (f >= 2) { for (let i = 0; i < (f === 2 ? 9 : 22); i++) { const u = (t * (.5 + (i % 5) * .13) + i * .37) % 1, ex = Math.sin(i * 12.9 + t * .7) * 120, ey = -30 - u * 190; c.globalAlpha = (1 - u) * .9; spark(c, ex, ey, 2.4 * (1 - u) + .8, t * 2 + i, i % 3 ? '#ff9a3a' : '#ffd86a'); } c.globalAlpha = 1; }
     }
   };
+  /* ---------------- más aterrador a cada nivel: nivel 1 = base · nivel 2 = espinas, colmillos y grietas · nivel 3 = cuernos, calavera y sombras ---------------- */
+  const ACC = { a: '#ff3a5a', b: '#7dff9a', c: '#ffd24a' };
+  const hx2 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mixc = (a, b, k) => { const A = hx2(a), B = hx2(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+  G_.levelCol = function (pal, L) {
+    if (L < 2) return undefined; const P0 = PAL[pal], k = L === 3 ? .62 : .34, dk = L === 3 ? '#07030a' : '#120a14';
+    return { a1: mixc(P0.a1, dk, k), a2: mixc(P0.a2, dk, k), h1: mixc(P0.h1, dk, k * .7), h2: mixc(P0.h2, dk, k * .6), leg: mixc(P0.leg, dk, k * .6), hi: mixc(P0.hi, dk, k * .3) };
+  };
+  G_.menaceBack = function (c, b, d, L) {
+    const t = G.t, pul = .5 + .5 * Math.sin(t * 2.2);
+    const gr = c.createRadialGradient(-d * 30, -90, 10, -d * 30, -90, L > 2 ? 250 : 205);
+    gr.addColorStop(0, L > 2 ? 'rgba(96,0,22,' + (.46 + .14 * pul) + ')' : 'rgba(52,0,18,' + (.3 + .1 * pul) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(-310, -340, 620, 390);
+    if (L > 2) for (let i = 0; i < 5; i++) {                                                     // tentáculos de sombra que ondulan tras el lomo
+      const bx = -d * (46 + i * 19), by = -128 + i * 3, sw = Math.sin(t * 2 + i * 1.3) * 22;
+      const pts = cub([bx, by], [bx - d * 10 + sw * .4, by - 40], [bx + d * 18 + sw, by - 82 - i * 6], [bx - d * 10 + sw * 1.4, by - 124 - i * 10], 14);
+      c.fillStyle = 'rgba(8,2,10,.8)'; ribbon(c, pts, 7.5, .8); c.fill();
+    }
+  };
+  G_.menaceFront = function (c, b, d, L, brth) {
+    const t = G.t, br = brth || 0, acc = ACC[b.avm.arch] || '#ff3a5a', n = L > 2 ? 8 : 5;
+    /* espinas dorsales sobre el abdomen */
+    const top = cub([-d * 14, -86], [-d * 22, -134], [-d * 104, -150], [-d * 132, -100], 16);
+    for (let i = 0; i < n; i++) {
+      const u = (i + .6) / (n + .2), q = top[Math.round(u * 14) + 1], bx = d * 16 + q[0], by = q[1] + br, h = (20 + 14 * Math.sin(u * Math.PI)) * (L > 2 ? 1.45 : 1);
+      c.fillStyle = '#0b0810'; poly(c, [[bx - d * 8, by + 4], [bx - d * 13, by - h], [bx + d * 5, by + 3]]); c.fill(); c.fillStyle = acc; c.globalAlpha = .55; poly(c, [[bx - d * 12, by - h + 7], [bx - d * 13, by - h], [bx - d * 9, by - h + 9]]); c.fill(); c.globalAlpha = 1;
+      c.fillStyle = 'rgba(255,255,255,.18)'; poly(c, [[bx - d * 5, by + 1], [bx - d * 10, by - h + 2], [bx - d * 7, by + 1]]); c.fill();
+    }
+    /* grietas brillantes en el abdomen */
+    c.save(); c.shadowColor = acc; c.shadowBlur = 10; c.fillStyle = acc;
+    for (let i = 0; i < (L > 2 ? 4 : 2); i++) {
+      const x0 = d * 16 - d * (44 + i * 26), pts = []; for (let k = 0; k <= 6; k++) pts.push([x0 + Math.sin(k * 2.4 + i * 2) * 8 * d, -134 + br + k * 11 + (i % 2) * 4]);
+      ribbon(c, pts, 3.2 + .8 * Math.sin(t * 5 + i), .6); c.fill();
+    } c.restore();
+    /* ojos extra sobre la frente */
+    c.save(); c.fillStyle = acc; c.shadowColor = acc; c.shadowBlur = L > 2 ? 16 : 10;
+    const ex = L > 2 ? [[32, -110, 3.2, 2], [46, -114, 3, 1.9], [26, -100, 2.6, 1.6], [58, -112, 2.6, 1.6], [66, -104, 2.2, 1.4], [20, -108, 2, 1.2]] : [[32, -110, 3, 1.9], [46, -114, 2.8, 1.8]];
+    for (const e of ex) almond(c, d * e[0], e[1] + br, e[2], e[3], d * -.2); c.restore();
+    /* colmillos largos que gotean */
+    const fx = d * 74, fy = -62 + br;
+    for (const s of [0, 1]) {
+      const bx = fx + d * (6 + s * 7), by = fy + 12, len = 26 + L * 6 + s * 4;
+      c.fillStyle = '#efe6d6'; c.beginPath(); c.moveTo(bx - d * 3, by); c.bezierCurveTo(bx + d * 2, by + len * .4, bx + d * 8, by + len * .8, bx + d * 12, by + len); c.bezierCurveTo(bx + d * 8, by + len * .5, bx + d * 6, by + len * .2, bx + d * 4, by); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.28)'; poly(c, [[bx + d * 2, by], [bx + d * 12, by + len], [bx + d * 5, by + len * .3]]); c.fill();
+      const ph = (t * .9 + s * .5) % 1; drop(c, bx + d * 12, by + len + ph * 56, 3.4 * (1 - ph * .4), Math.PI / 2, acc, '#fff'); c.globalAlpha = 1;
+    }
+    if (L < 3) return;
+    /* nivel 3: cuernos de hueso, calavera en el abdomen y brasas */
+    for (const s of [0, 1]) {
+      const bx = d * (14 + s * 36), by = -116 + br, tx = -d * (s ? 4 : 18);
+      const hg = c.createLinearGradient(bx, by - 70, bx, by); hg.addColorStop(0, '#2a1218'); hg.addColorStop(.5, '#cdbd9a'); hg.addColorStop(1, '#efe6d0'); c.fillStyle = hg;
+      c.beginPath(); c.moveTo(bx - d * 9, by + 4); c.bezierCurveTo(bx - d * 14, by - 26, bx - d * 6, by - 52, bx + tx, by - 78); c.bezierCurveTo(bx - d * 2, by - 54, bx + d * 12, by - 28, bx + d * 10, by + 4); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.25)'; poly(c, [[bx + d * 2, by + 4], [bx + d * 10, by + 4], [bx + d * 12, by - 28], [bx + tx, by - 78]]); c.fill();
+    }
+    const kx = d * 16 - d * 84, ky = -98 + br; c.save(); c.translate(kx, ky); c.scale(1.5, 1.5);
+    c.fillStyle = 'rgba(232,222,190,.92)'; poly(c, [[-14, -16], [-8, -23], [8, -23], [14, -16], [14, -2], [8, 4], [8, 12], [3, 12], [2, 8], [-2, 8], [-3, 12], [-8, 12], [-8, 4], [-14, -2]]); c.fill();
+    c.fillStyle = '#14080c'; poly(c, [[-11, -14], [-3, -14], [-2, -5], [-9, -4], [-12, -8]]); c.fill(); poly(c, [[11, -14], [3, -14], [2, -5], [9, -4], [12, -8]]); c.fill(); poly(c, [[0, -4], [3, 2], [-3, 2]]); c.fill();
+    c.fillStyle = acc; c.globalAlpha = .55 + .35 * Math.sin(t * 4); poly(c, [[-9, -11], [-5, -11], [-5, -7], [-8, -7]]); c.fill(); poly(c, [[9, -11], [5, -11], [5, -7], [8, -7]]); c.fill(); c.globalAlpha = 1; c.restore();
+    for (let i = 0; i < 10; i++) { const u = (t * (.4 + (i % 4) * .12) + i * .31) % 1, ex2 = -d * (30 + (i * 37) % 110), ey = -130 - u * 150; c.globalAlpha = (1 - u) * .9; spark(c, ex2, ey, 2.6 * (1 - u) + .8, t * 2 + i, i % 2 ? acc : '#ff9a3a'); } c.globalAlpha = 1;
+  };
+  /* figura completa del jefe en coordenadas de araña (suelo en el origen) */
+  G_.bossFigure = function (c, b, d, o) {
+    o = o || {}; const m = b.avm, L = m.final ? 1 : clampL(m.level), pal = o.pal || (m.final ? 'f' : m.arch);
+    const vs = L === 3 ? 1.08 : L === 2 ? 1.04 : 1; if (vs !== 1) c.scale(vs, vs);
+    if (L > 1) G_.menaceBack(c, b, d, L);
+    G_.spider(c, { d, t: o.t || 0, mv: o.mv || 0, hurt: o.hurt || 0, pal, eye: o.eye, col: G_.levelCol(pal, L), seed: o.seed || 0, tt: o.tt || G.t, hat: false });
+    G_.bossDeco(c, b, d);
+    if (L > 1) G_.menaceFront(c, b, d, L, Math.sin((o.tt || G.t) * 2.4) * 1.2);
+  };
+  const clampL = v => Math.max(1, Math.min(3, v | 0 || 1));
   function sheetNote(c, x, y, a) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#efe6c8'; poly(c, [[-9, -6], [8, -7], [10, 5], [-8, 6]]); c.fill(); c.fillStyle = 'rgba(0,0,0,.14)'; poly(c, [[2, -7], [8, -7], [10, 5], [0, 5]]); c.fill(); c.fillStyle = '#7a1414'; c.fillRect(-6, -2, 11, 2); c.fillRect(-6, 2, 7, 1.6); c.restore(); }
 })();
-

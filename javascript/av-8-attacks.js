@@ -1,4 +1,3 @@
-
 'use strict';
 /* =====================================================================
    LA LLEGADA DEL AÑO VIEJO · módulo 8 · JEFES, ARAÑAS Y ATAQUES REALISTAS
@@ -63,8 +62,7 @@
     if (kd > 0) { const sc = 1 + .5 * kd + Math.sin(b.anim * 3) * .02 * (1 + kd * 3); ctx.scale(sc, sc); }
     ctx.scale(s, s);
     const eye = m.final ? (b.form >= 2 ? '#ff8a2a' : '#ffb04a') : undefined;
-    G_.spider(ctx, { d, t: po.gp, mv: po.mv, hurt: b.flash > 0 ? Math.min(.6, b.flash * 6) : 0, pal, eye, seed: (b.x | 0) % 7, tt: G.t, hat: false });
-    G_.bossDeco(ctx, b, d);
+    G_.bossFigure(ctx, b, d, { t: po.gp, mv: po.mv, hurt: b.flash > 0 ? Math.min(.6, b.flash * 6) : 0, pal, eye, seed: (b.x | 0) % 7, tt: G.t });
     ctx.restore();
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     /* promesa: aura verde suave + volutas y destellos en cruz (indicador de que puedes interrumpir) */
@@ -195,4 +193,3 @@
     c.restore();
   };
 })();
-

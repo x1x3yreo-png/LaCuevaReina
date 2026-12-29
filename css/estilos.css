@@ -91,3 +91,5 @@ svg.tree{width:100%;max-width:400px;height:auto;margin:8px auto 0;display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#banner.on,.chip.pop,.bar.hp.hit,.bar.hp.low{animation:none!important}#banner.on{opacity:1}}
 
 body:has(#ui .panel) #tutobj,body:has(#ui .panel) #tip{opacity:0!important;pointer-events:none}
+
+#advm .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px;background:none;border:0;padding:0}#advm .btn{margin:0}
