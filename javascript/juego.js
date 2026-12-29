@@ -1472,8 +1472,9 @@ function campTitleButtons() {
 function campBindTitle() { const goB = document.querySelector('#ui .panel .btn.go'), gr = goB && goB.parentNode; if (gr) { for (const id of ['stc', 'alb', 'hub']) { const e = $(id); if (e && e.parentNode !== gr) { const old = e.parentNode; gr.appendChild(e); if (old && old.classList.contains('row') && !old.children.length) old.remove(); } } gr.style.flexWrap = 'wrap'; gr.style.justifyContent = 'center'; } const b = $('stc'); if (b) b.onclick = () => { audioInit(); (CAMP.picked ? openTree : () => openCharSelect(openTree))(); }; const al = $('alb'); if (al) al.onclick = () => { audioInit(); openAlbum(openTitle); }; const hb = $('hub'); if (hb) hb.onclick = () => { audioInit(); openHub(openTitle); }; }
 function campEndButtons() { return '<button class="btn go" id="nx">' + (CAMP.tree ? 'Árbol de niveles' : 'Continuar la aventura') + '</button>'; }
 function campAfterCueva() {
-  if (!CAMP.done.cueva && P && !CAMP.on) { // primera vez: lo ganado en la Cueva pasa al equipo del personaje
+  if (!CAMP.done.cueva && P && !CAMP.on) { // primera vez: lo ganado en la Cueva pasa al equipo del Guerrero (la Cueva la juega el Guerrero; el Explorador está bloqueado hasta terminarla)
     try {
+      if (CAMP.char !== 'p1') CAMP.char = 'p1';
       const g = CAMP.gear; g.coins = Math.max(g.coins || 0, P.coins || 0); g.ammo = Math.max(g.ammo || 0, P.ammo || 0); g.rocks = Math.max(g.rocks || 0, P.rocks || 0); g.torch = Math.max(g.torch || 0, P.torch || 0); g.shieldItems = Math.max(g.shieldItems || 0, P.shieldItems || 0);
       if (P.armorOn && P.shield > 0 && (P.aKind === 'iron' || !P.aKind)) { g.iron = Math.max(g.iron || 0, Math.min(100, P.shield)); g.ironOwn = 1; }
     } catch (e) { }
@@ -4817,7 +4818,7 @@ function runSave() {
     r = Object.assign(base, { kind: 'camp', lvl: CAMP.lvl, si: CAMP.si, char: CAMP.char, x: C.k === 'run' ? Math.max(C.cp || 60, 60) : 0 });
   } else if (!CAMP.on && (G.scene === 'cave' || G.scene === 'boss')) {
     r = Object.assign(base, {
-      kind: 'c1', scene: G.scene, x: P.sx, y: P.sy, cp: G.cp, shopSeen: !!G.shopSeen,
+      kind: 'c1', char: CAMP.char, scene: G.scene, x: P.sx, y: P.sy, cp: G.cp, shopSeen: !!G.shopSeen,
       got: (G.coins || []).map((c, i) => c.got ? i : -1).filter(i => i >= 0), alive: (G.enemies || []).filter(e => e.hp > 0 && e.home !== undefined).map(e => [e.type, e.home])
     });
   }
@@ -4853,6 +4854,7 @@ function runResume() {
   if (DIFF[r.diff]) { diffKey = r.diff; } D = DIFF[diffKey];
   G.lives = r.lives; G.dmg = r.dmg || 0; G.time = r.time || 0; G.diamonds = r.dia || 0; G.shopIn = false; G.final = null; G.fx = [];
   if (r.kind === 'c1') {
+    if (r.char === 'p1' || r.char === 'p2') CAMP.char = r.char;
     CAMP.on = false; document.body.classList.remove('camp', 'board'); $('bossrow').style.display = 'none';
     loadCave(false); Object.assign(P, r.P); runEqApply(P, r);
     if (r.scene === 'boss') startBoss();
