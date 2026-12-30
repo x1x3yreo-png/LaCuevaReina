@@ -8271,7 +8271,7 @@ function openHome(back, dirIn) {
     };
     const burnGo = it => { closePetMenu(); S.selPet = id; const r = AV.mon.burn(it, S, HM); casaToast(r.msg); announce(r.msg); };
     const burnMenu = () => {
-      const lst = HM.placed.filter(q => IT[q.id] && IT[q.id].mon && !M.busy(q.uid));
+      const lst = HM.placed.filter(q => IT[q.id] && IT[q.id].mon && !AV.mon.busy(q.uid));
       if (!lst.length) { closePetMenu(); casaToast('No hay monigotes disponibles para quemar'); announce('No hay monigotes disponibles'); return; }
       const it = lst[Math.floor(Math.random() * lst.length)];
       burnGo(it);
