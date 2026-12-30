@@ -10,7 +10,7 @@
 AV.mon = AV.mon || {};
 (function () {
   const G_ = AV.gfx, M = AV.mon, TAU = Math.PI * 2;
-  M.st = {}; M.cd = {}; M.cur = null;
+  M.st = {}; M.cd = {}; M.cur = null; M.nextAuto = 0; M.lastT = null;
   const T_IGN = .8, T_BURN = 5.4, T_ASH = 6.9, T_END = 8.8;                 // fases (s) de la animación
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => 1 - Math.pow(1 - k, 3);
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -113,7 +113,7 @@ AV.mon = AV.mon || {};
     o = o || {}; c.save(); c.translate(x, y); if (o.f) c.scale(-1, 1); M.draw(c, id, o.t || 0); c.restore();
   };
 
-  /* clic derecho → «Quemar»: solo la mascota Periódico lo hace. Va hasta el monigote, lo prende y se alegra. */
+  /* Quema autónoma: Periódico elige un monigote disponible, se acerca, lo quema y se alegra. */
   M.busy = uid => !!M.st[uid];
   M.burn = function (it, S, HM) {
     const rp = HM.pets.periodico && S.pets.find(p => p.id === 'periodico');
@@ -125,6 +125,8 @@ AV.mon = AV.mon || {};
     return { ok: true, msg: 'Periódico va a quemar el monigote 🔥' };
   };
   M.tick = function (S, dt, HM) {
+    if (M.lastT === null || S.t < M.lastT) { M.st = {}; M.cd = {}; M.nextAuto = S.t + 5 + Math.random() * 10; }
+    M.lastT = S.t;
     for (const rp of S.pets) {
       if (rp.st === 'toburn') {
         const it = HM.placed.find(i => i.uid === rp.burnUid);
@@ -144,6 +146,12 @@ AV.mon = AV.mon || {};
       }
       if (rp && age > T_IGN && age < T_BURN && Math.random() < dt * 2.2) rp.hop = .22;                 // salta de alegría mientras arde
     }
+    const rp = HM.pets.periodico && S.pets.find(p => p.id === 'periodico');
+    if (!rp || rp.burnUid != null || rp.st === 'toburn' || S.t < M.nextAuto) return;
+    const available = HM.placed.filter(it => SPEC[it.id] && !M.st[it.uid] && (M.cd[it.uid] || 0) <= S.t && !S.pets.some(p => p.burnUid === it.uid));
+    if (!available.length) return;
+    const it = available[Math.floor(Math.random() * available.length)], r = M.burn(it, S, HM);
+    if (r.ok) M.nextAuto = S.t + 35 + Math.random() * 25;
   };
 })();
 

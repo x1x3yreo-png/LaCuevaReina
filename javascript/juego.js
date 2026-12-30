@@ -8265,16 +8265,9 @@ function openHome(back, dirIn) {
     const place = () => { const w = m.offsetWidth, h = m.offsetHeight; let top = cy + 10; if (top + h > innerHeight - 72) top = cy - h - 10; m.style.left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)) + 'px'; m.style.top = Math.max(8, Math.min(innerHeight - h - 72, top)) + 'px'; };
     const dis = c => c ? ' class="dis" aria-disabled="true"' : '';
     const mainMenu = () => {
-      m.innerHTML = `<div class="pmh">🕷️ ${escH(petName(id))}</div><button role="menuitem" data-a="pet"${dis(mood === 'angry')}>🤚 Acariciar</button><button role="menuitem" data-a="food">🍽️ Alimento <span class="chv">›</span></button>${id === 'periodico' ? '<button role="menuitem" data-a="burnm">🔥 Quemar monigote <span class="chv">›</span></button>' : ''}<button role="menuitem" data-a="hat"${dis(!HM.hats[id] && (HM.hatN | 0) <= Object.keys(HM.hats).length)}>🎅 ${HM.hats[id] ? 'Quitar gorro' : (HM.hatN | 0) > Object.keys(HM.hats).length ? 'Ponerle gorro' : 'Gorro (cómpralo en Tienda)'}</button><button role="menuitem" data-a="name">✏️ Cambiar nombre</button><button role="menuitem" data-a="take"${dis(!taken && (!leashOk() || mood === 'angry'))}>${taken ? '✔ Irá a misión · quitar' : '🎒 Llevar de misión'}</button>`;
-      m.querySelectorAll('button').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'food') { foodMenu(); return; } if (a === 'burnm') { burnMenu(); return; } closePetMenu(); S.selPet = id; if (a === 'hat') { if (HM.hats[id]) delete HM.hats[id]; else HM.hats[id] = 1; hSave(); renderPanel(); casaToast(HM.hats[id] ? '¡Qué lindo gorro! 🎅' : 'Gorro guardado'); } else if (a === 'pet') caress(id); else if (a === 'name') renamePet(id); else take(id); });
+      m.innerHTML = `<div class="pmh">🕷️ ${escH(petName(id))}</div><button role="menuitem" data-a="pet"${dis(mood === 'angry')}>🤚 Acariciar</button><button role="menuitem" data-a="food">🍽️ Alimento <span class="chv">›</span></button><button role="menuitem" data-a="hat"${dis(!HM.hats[id] && (HM.hatN | 0) <= Object.keys(HM.hats).length)}>🎅 ${HM.hats[id] ? 'Quitar gorro' : (HM.hatN | 0) > Object.keys(HM.hats).length ? 'Ponerle gorro' : 'Gorro (cómpralo en Tienda)'}</button><button role="menuitem" data-a="name">✏️ Cambiar nombre</button><button role="menuitem" data-a="take"${dis(!taken && (!leashOk() || mood === 'angry'))}>${taken ? '✔ Irá a misión · quitar' : '🎒 Llevar de misión'}</button>`;
+      m.querySelectorAll('button').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'food') { foodMenu(); return; } closePetMenu(); S.selPet = id; if (a === 'hat') { if (HM.hats[id]) delete HM.hats[id]; else HM.hats[id] = 1; hSave(); renderPanel(); casaToast(HM.hats[id] ? '¡Qué lindo gorro! 🎅' : 'Gorro guardado'); } else if (a === 'pet') caress(id); else if (a === 'name') renamePet(id); else take(id); });
       place();
-    };
-    const burnGo = it => { closePetMenu(); S.selPet = id; const r = AV.mon.burn(it, S, HM); casaToast(r.msg); announce(r.msg); };
-    const burnMenu = () => {
-      const lst = HM.placed.filter(q => IT[q.id] && IT[q.id].mon && !AV.mon.busy(q.uid));
-      if (!lst.length) { closePetMenu(); casaToast('No hay monigotes disponibles para quemar'); announce('No hay monigotes disponibles'); return; }
-      const it = lst[Math.floor(Math.random() * lst.length)];
-      burnGo(it);
     };
     const foodMenu = () => {
       const lst = FOODS.slice().sort((a, b) => ((b.like === id) - (a.like === id)) || ((foodStock(b.id) > 0) - (foodStock(a.id) > 0)));
