@@ -44,8 +44,8 @@ AV.mon = AV.mon || {};
     G_.poly(c, [[-46, -54], [46, -55], [47, -49], [-45, -48]]); c.fillStyle = '#7a5232'; c.fill(); c.fillStyle = 'rgba(255,220,160,.25)'; c.fillRect(-42, -54, 84, 1.5);
     c.strokeStyle = '#d6c07a'; c.lineWidth = 2; c.lineCap = 'round'; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(s * (10 + i * 2), -50); c.quadraticCurveTo(s * (14 + i * 4), -44 + i, s * (18 + i * 5), -38 + i * 2); c.stroke(); }  // paja asomando
     c.save(); c.translate(0, -50); c.scale(.24, .24);
-    G_.spider(c, { d: 1, t: 0, mv: 0, pal: sp.pal, eye: sp.eye, whip: !!sp.whip, seed: 3, tt: t, hat: sp.hat ? undefined : false });
-    if (sp.arch) G_.bossDeco(c, { avm: { arch: sp.arch }, form: sp.form }, 1);
+    if (sp.arch) G_.bossFigure(c, { avm: { arch: sp.arch, level: sp.form }, form: sp.form }, 1, { pal: sp.pal, eye: sp.eye, seed: 3, tt: t, noBack: true });          // el nivel 2 y 3 también se ven más aterradores
+    else G_.spider(c, { d: 1, t: 0, mv: 0, pal: sp.pal, eye: sp.eye, whip: !!sp.whip, seed: 3, tt: t, hat: sp.hat ? undefined : false });
     c.restore();
     c.strokeStyle = '#cdb272'; c.lineWidth = 1.6; for (const x of [-22, 22]) { c.beginPath(); c.moveTo(x, -55); c.lineTo(x + 2, -50); c.stroke(); }   // cuerdas
     c.restore();

@@ -247,7 +247,7 @@ AV.gfx = AV.gfx || {};
   G_.bossFigure = function (c, b, d, o) {
     o = o || {}; const m = b.avm, L = m.final ? 1 : clampL(m.level), pal = o.pal || (m.final ? 'f' : m.arch);
     const vs = L === 3 ? 1.08 : L === 2 ? 1.04 : 1; if (vs !== 1) c.scale(vs, vs);
-    if (L > 1) G_.menaceBack(c, b, d, L);
+    if (L > 1 && !o.noBack) G_.menaceBack(c, b, d, L);
     G_.spider(c, { d, t: o.t || 0, mv: o.mv || 0, hurt: o.hurt || 0, pal, eye: o.eye, col: G_.levelCol(pal, L), seed: o.seed || 0, tt: o.tt || G.t, hat: false });
     G_.bossDeco(c, b, d);
     if (L > 1) G_.menaceFront(c, b, d, L, Math.sin((o.tt || G.t) * 2.4) * 1.2);
