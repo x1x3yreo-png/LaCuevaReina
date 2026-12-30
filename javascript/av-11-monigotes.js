@@ -21,7 +21,7 @@ AV.mon = AV.mon || {};
   /* qué araña es cada monigote */
   const SPEC = {
     mn_paper: { pal: 'paper' }, mn_paperw: { pal: 'paper', whip: 1, eye: '#ffd24a' },
-    mn_avviejo: { pal: 'f', eye: '#ff8a2a', hat: 1 }
+    mn_avviejo: { pal: 'f', eye: '#ff8a2a', final: true, form: 2 }
   };
   for (let L = 1; L <= 3; L++) for (const k of ['a', 'b', 'c']) SPEC['mn_av' + L + k] = { pal: k, arch: k, form: L, eye: ({ a: '#ff3a5a', b: '#9aff6a', c: '#ffe05a' })[k] };
 
@@ -44,8 +44,11 @@ AV.mon = AV.mon || {};
     G_.poly(c, [[-46, -54], [46, -55], [47, -49], [-45, -48]]); c.fillStyle = '#7a5232'; c.fill(); c.fillStyle = 'rgba(255,220,160,.25)'; c.fillRect(-42, -54, 84, 1.5);
     c.strokeStyle = '#d6c07a'; c.lineWidth = 2; c.lineCap = 'round'; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(s * (10 + i * 2), -50); c.quadraticCurveTo(s * (14 + i * 4), -44 + i, s * (18 + i * 5), -38 + i * 2); c.stroke(); }  // paja asomando
     c.save(); c.translate(0, -50); c.scale(.24, .24);
-    if (sp.arch) G_.bossFigure(c, { avm: { arch: sp.arch, level: sp.form }, form: sp.form }, 1, { pal: sp.pal, eye: sp.eye, seed: 3, tt: t, noBack: true });          // el nivel 2 y 3 también se ven más aterradores
-    else G_.spider(c, { d: 1, t: 0, mv: 0, pal: sp.pal, eye: sp.eye, whip: !!sp.whip, seed: 3, tt: t, hat: sp.hat ? undefined : false });
+    if (sp.arch || sp.final) {
+      const form = sp.form || 1;
+      G_.bossFigure(c, { avm: { arch: sp.arch || 'f', level: sp.final ? 1 : form, final: !!sp.final }, form }, 1,
+        { pal: sp.pal, eye: sp.eye, seed: 3, tt: t, noBack: !sp.final });
+    } else G_.spider(c, { d: 1, t: 0, mv: 0, pal: sp.pal, eye: sp.eye, whip: !!sp.whip, seed: 3, tt: t, hat: sp.hat ? undefined : false });
     c.restore();
     c.strokeStyle = '#cdb272'; c.lineWidth = 1.6; for (const x of [-22, 22]) { c.beginPath(); c.moveTo(x, -55); c.lineTo(x + 2, -50); c.stroke(); }   // cuerdas
     c.restore();
