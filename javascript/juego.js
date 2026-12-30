@@ -8271,12 +8271,10 @@ function openHome(back, dirIn) {
     };
     const burnGo = it => { closePetMenu(); S.selPet = id; const r = AV.mon.burn(it, S, HM); casaToast(r.msg); announce(r.msg); };
     const burnMenu = () => {
-      const lst = HM.placed.filter(q => IT[q.id].mon);
-      if (!lst.length) { closePetMenu(); casaToast('Primero coloca un monigote en tu casa (Tienda → Monigotes)'); announce('No hay monigotes colocados'); return; }
-      if (lst.length === 1) { burnGo(lst[0]); return; }
-      m.innerHTML = `<div class="pmh">🔥 ¿Cuál quemar?</div><div class="pmlist">${lst.map(q => `<button role="menuitem" data-u="${q.uid}"><span>${escH(IT[q.id].n.replace('Monigote ', ''))}</span></button>`).join('')}</div><button role="menuitem" data-a="back" class="pmback">← Volver</button>`;
-      m.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.a === 'back') { mainMenu(); m.querySelector('button').focus(); return; } const it = HM.placed.find(q => String(q.uid) === b.dataset.u); if (it) burnGo(it); });
-      place(); const fb = m.querySelector('[data-u]'); if (fb) fb.focus();
+      const lst = HM.placed.filter(q => IT[q.id] && IT[q.id].mon && !M.busy(q.uid));
+      if (!lst.length) { closePetMenu(); casaToast('No hay monigotes disponibles para quemar'); announce('No hay monigotes disponibles'); return; }
+      const it = lst[Math.floor(Math.random() * lst.length)];
+      burnGo(it);
     };
     const foodMenu = () => {
       const lst = FOODS.slice().sort((a, b) => ((b.like === id) - (a.like === id)) || ((foodStock(b.id) > 0) - (foodStock(a.id) > 0)));
